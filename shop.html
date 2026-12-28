@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SNEAKER SHOT</title><style>*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--bg:#faf9f5;--card:#fff;--ink:#1f1e1d;--muted:#77746b;--line:#e6e3d9;--acc:#c96442}
+body.dark{--bg:#1a1a1a;--card:#2f2f2e;--ink:#ecebe6;--muted:#a6a298;--line:#414140;background-image:radial-gradient(#fff5 1px,transparent 1.5px),radial-gradient(#fff3 1px,transparent 1.5px);background-size:190px 230px,310px 170px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,"Segoe UI",Roboto,sans-serif;padding:20px 14px 100px}
+main{max-width:860px;margin:0 auto}
+h1{font:400 34px Georgia,serif;text-align:center;margin:28px 0 20px}
+h2{font:400 21px Georgia,serif;margin:28px 0 10px}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+button{cursor:pointer}a{color:inherit;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.card:hover{border-color:var(--acc)}
+header{display:flex;align-items:center;justify-content:space-between;max-width:860px;margin:0 auto}header img{width:48px;height:48px}header nav{display:flex;gap:14px;color:var(--acc)}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.card{padding:12px;display:flex;flex-direction:column;gap:8px}.card img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px}
+.card b{font-size:18px}.card a{margin-top:auto;background:var(--acc);color:#fff;text-align:center;border-radius:12px;padding:10px}
+.card select{padding:8px}
+footer{text-align:center;color:var(--muted);margin-top:36px;font-size:13px}
+@media(max-width:640px){.grid{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><a href="index.html" title="Мои вкладки"><img src="logo.png" alt="SNEAKER SHOT"></a><nav><a href="https://t.me/minsksneaker" target="_blank" rel="noopener">Telegram</a><a href="https://www.instagram.com/sneaker.shot.by/" target="_blank" rel="noopener">Instagram</a></nav></header>
+<main><h1>✳ Что ищете?</h1><div class="chips" id="cats"></div><div class="chips" id="brands"></div><div class="grid" id="list"></div>
+<footer>Доставка по Беларуси 2–3 дня • Оплата при получении • Гарантия • Обмен и возврат • Подарки</footer></main>
+<script>
+// ТОВАРЫ: одна строка на товар
+const S=[36,37,38,39,40,41,42,43,44,45,46];
+const P=[
+ {img:"s4.png",n:"Native Fitzsimmons",b:"Native",p:170,s:S,c:"Кроссовки"},
+ {img:"s1.png",n:"New Balance 530",b:"New Balance",p:140,s:S,c:"Кроссовки"},
+ {img:"s3.png",n:"Timberland 6-Inch",b:"Timberland",p:220,s:S,c:"Кроссовки"},
+ {img:"s5.png",n:"Timberland 6-Inch чёрные",b:"Timberland",p:220,s:S,c:"Кроссовки"},
+ {img:"a.png",n:"Куртка Supreme × Umbro",p:230,s:[],c:"Одежда"},
+ {img:"6.png",n:"Зип-худи Supreme",p:230,s:[],c:"Одежда"},
+];
+let cat="Кроссовки", brand="Все";
+try{if(localStorage.getItem("dark")!=="false")document.body.classList.add("dark")}catch(e){document.body.classList.add("dark")}
+const $=i=>document.getElementById(i);
+function chips(box,list,cur,set){box.innerHTML="";list.forEach(t=>{const b=document.createElement("button");b.textContent=t;if(t===cur)b.className="on";b.onclick=()=>{set(t);draw()};box.append(b)})}
+function draw(){
+  chips($("cats"),["Кроссовки","Одежда"],cat,v=>{cat=v;brand="Все"});
+  const inCat=P.filter(x=>x.c===cat), brands=[...new Set(inCat.map(x=>x.b).filter(Boolean))];
+  chips($("brands"),brands.length?["Все",...brands]:[],brand,v=>brand=v);
+  $("list").innerHTML="";
+  inCat.filter(x=>brand==="Все"||x.b===brand).forEach(x=>{
+    const d=document.createElement("div");d.className="card";
+    d.innerHTML=`<img src="${x.img}" alt="${x.n}"><span>${x.n}</span><b>${x.p} руб.</b>`+(x.s.length?`<select aria-label="Размер"><option value="">Размер</option>${x.s.map(v=>`<option>${v}</option>`).join("")}</select>`:"")+`<a target="_blank" rel="noopener">Заказать</a>`;
+    const a=d.querySelector("a"), sel=d.querySelector("select");
+    const link=()=>a.href="https://t.me/minsksneaker?text="+encodeURIComponent("Здравствуйте! Хочу заказать "+x.n+(sel&&sel.value?", размер "+sel.value:", подскажите по размеру"));
+    link();if(sel)sel.onchange=link;$("list").append(d);
+  });
+}
+draw();
+</script></body></html>
