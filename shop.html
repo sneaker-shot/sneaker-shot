@@ -24,7 +24,7 @@ footer{text-align:center;color:var(--muted);margin-top:36px;font-size:13px}
 #one{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:16px}#oneBody,#back{display:block;max-width:420px;margin:0 auto 12px}#oneBody .card img.photo{aspect-ratio:auto}
 </style><script src="https://telegram.org/js/telegram-web-app.js"></script></head><body>
 <header><a href="index.html" title="Мои вкладки"><img src="logo.png" alt="SNEAKER SHOT"></a><nav><a href="https://t.me/minsksneaker" target="_blank" rel="noopener">Telegram</a><a href="https://www.instagram.com/sneaker.shot.by/" target="_blank" rel="noopener">Instagram</a></nav></header>
-<main><h1>✳ Что ищете?</h1><div class="chips" id="cats"></div><div class="chips" id="brands"></div><div class="filters"><input id="q" type="search" placeholder="Поиск: Nike, мех, чёрные…"><select id="size" aria-label="Мой размер"><option value="">Мой размер</option></select><select id="sort" aria-label="Сортировка"><option value="">Сначала новые</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option></select></div><p class="count" id="count"></p><div class="grid" id="list"></div><p class="more"><button id="more">Показать ещё</button></p>
+<main><h1>✳ Что ищете?</h1><div class="chips" id="cats"></div><div class="chips" id="genders"></div><div class="chips" id="brands"></div><div class="filters"><input id="q" type="search" placeholder="Поиск: Nike, мех, чёрные…"><select id="size" aria-label="Мой размер"><option value="">Мой размер</option></select><select id="sort" aria-label="Сортировка"><option value="">Сначала новые</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option></select></div><p class="count" id="count"></p><div class="grid" id="list"></div><p class="more"><button id="more">Показать ещё</button></p>
 <div id="one" hidden><button id="back">← Все модели</button><div id="oneBody"></div></div><footer>Доставка по Беларуси 2–3 дня • Оплата при получении • Гарантия • Обмен и возврат • Подарки</footer></main>
 <script>
 // ТОВАРЫ: одна строка на товар
@@ -37,7 +37,7 @@ let cat="Кроссовки", brand="Все", state="Загружаем нови
 try{if(localStorage.getItem("dark")!=="false")document.body.classList.add("dark")}catch(e){document.body.classList.add("dark")}
 const $=i=>document.getElementById(i);
 function chips(box,list,cur,set){box.innerHTML="";list.forEach(t=>{const b=document.createElement("button");b.textContent=t;if(t===cur)b.className="on";b.onclick=()=>{set(t);draw()};box.append(b)})}
-let limit=40;
+let limit=40, gender="Все";
 // имя бота без @, когда создадите Mini App (тогда «Поделиться» даст ссылку в Telegram)
 const BOT="sneakershot_by_bot";
 const tg=window.Telegram&&Telegram.WebApp, inTg=!!(tg&&tg.initData);
@@ -67,19 +67,20 @@ async function show(id,x){
   const box=$("one"), body=$("oneBody");box.hidden=false;body.innerHTML='<p class="empty">Загружаем…</p>';
   history.replaceState(null,"","?p="+id+location.hash);
   if(!x)x=P.find(i=>i.id==id);
-  if(!x&&/^\d+$/.test(id))try{const d=await(await fetch("/api/feed?before="+(+id+1))).json();x=d.items.find(i=>i.id==id);if(x)x.n=clean(x.n)}catch(e){}
+  if(!x&&/^w?\d+$/.test(id))try{const n=+id.replace("w","");const d=await(await fetch("/api/feed?c="+(id[0]==="w"?"w":"m")+"&before="+(n+1))).json();x=d.items.find(i=>i.id==id);if(x)x.n=clean(x.n)}catch(e){}
   body.innerHTML="";
   if(x)body.append(card(x));else body.innerHTML='<p class="empty">Эта пара уже продана или снята. Посмотрите другие.</p>';
 }
 function draw(){
   chips($("cats"),["Кроссовки","Одежда"],cat,v=>{cat=v;brand="Все"});
-  const inCat=P.filter(x=>x.c===cat), brands=[...new Set(inCat.map(x=>x.b).filter(Boolean))];
+  chips($("genders"),["Все","Мужские","Женские"],gender,v=>{gender=v;brand="Все";limit=40});
+  const inCat=P.filter(x=>x.c===cat&&(gender==="Все"||x.g===(gender==="Женские"?"w":"m"))), brands=[...new Set(inCat.map(x=>x.b).filter(Boolean))];
   chips($("brands"),brands.length?["Все",...brands]:[],brand,v=>brand=v);
   $("list").innerHTML="";
   if(!inCat.length)$("list").innerHTML=`<p class="empty">${state}</p>`;
   const q=$("q").value.trim().toLowerCase(), size=+$("size").value, dir=+$("sort").value;
   const found=inCat.filter(x=>(brand==="Все"||x.b===brand)&&(!size||x.s.includes(size))&&(!q||(x.n+" "+(x.b||"")+" "+(x.t||"")).toLowerCase().includes(q)));
-  if(dir)found.sort((a,b)=>(a.p-b.p)*dir);
+  found.sort(dir?(a,b)=>(a.p-b.p)*dir:(a,b)=>(b.d||0)-(a.d||0));
   $("count").textContent=found.length?"Найдено: "+found.length:"";
   $("more").hidden=found.length<=limit;
   if(inCat.length&&!found.length)$("list").innerHTML='<p class="empty">Ничего не нашлось. Попробуйте другой размер или бренд.</p>';
@@ -94,12 +95,12 @@ $("more").onclick=()=>{limit+=40;draw()};
 $("back").onclick=()=>{$("one").hidden=true;history.replaceState(null,"",location.pathname)};
 const qs=new URLSearchParams(location.search);
 const start=qs.get("p")||qs.get("tgWebAppStartParam")||(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param);
-// весь канал: грузим страницу за страницей, от новых к старым
-(async()=>{
+// оба канала: грузим страницу за страницей, от новых к старым
+async function load(c){
   let before="";
   try{
     for(let page=0;page<300;page++){
-      const r=await fetch("/api/feed"+(before?"?before="+before:""));
+      const r=await fetch("/api/feed?c="+c+(before?"&before="+before:""));
       if(!r.ok)throw 0;
       const d=await r.json();
       d.items.forEach(x=>x.n=clean(x.n));
@@ -109,8 +110,10 @@ const start=qs.get("p")||qs.get("tgWebAppStartParam")||(tg&&tg.initDataUnsafe&&t
       before=d.next;
     }
   }catch(e){}
+}
+Promise.all([load("m"),load("w")]).then(()=>{
   state='Список не загрузился. Напишите нам в <a href="https://t.me/minsksneaker">Telegram</a>.';
   draw();
-})();
+});
 if(start)show(start);
 </script></body></html>
