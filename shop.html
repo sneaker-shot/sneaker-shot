@@ -18,6 +18,8 @@ header{display:flex;align-items:center;justify-content:space-between;max-width:8
 .card select{padding:8px}
 footer{text-align:center;color:var(--muted);margin-top:36px;font-size:13px}
 @media(max-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.card img.photo{object-fit:cover;aspect-ratio:4/5;background:none}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted)}
 </style></head><body>
 <header><a href="index.html" title="Мои вкладки"><img src="logo.png" alt="SNEAKER SHOT"></a><nav><a href="https://t.me/minsksneaker" target="_blank" rel="noopener">Telegram</a><a href="https://www.instagram.com/sneaker.shot.by/" target="_blank" rel="noopener">Instagram</a></nav></header>
 <main><h1>✳ Что ищете?</h1><div class="chips" id="cats"></div><div class="chips" id="brands"></div><div class="grid" id="list"></div>
@@ -26,14 +28,10 @@ footer{text-align:center;color:var(--muted);margin-top:36px;font-size:13px}
 // ТОВАРЫ: одна строка на товар
 const S=[36,37,38,39,40,41,42,43,44,45,46];
 const P=[
- {img:"s4.png",n:"Native Fitzsimmons",b:"Native",p:170,s:S,c:"Кроссовки"},
- {img:"s1.png",n:"New Balance 530",b:"New Balance",p:140,s:S,c:"Кроссовки"},
- {img:"s3.png",n:"Timberland 6-Inch",b:"Timberland",p:220,s:S,c:"Кроссовки"},
- {img:"s5.png",n:"Timberland 6-Inch чёрные",b:"Timberland",p:220,s:S,c:"Кроссовки"},
  {img:"a.png",n:"Куртка Supreme × Umbro",p:230,s:[],c:"Одежда"},
  {img:"6.png",n:"Зип-худи Supreme",p:230,s:[],c:"Одежда"},
 ];
-let cat="Кроссовки", brand="Все";
+let cat="Кроссовки", brand="Все", state="Загружаем новинки…";
 try{if(localStorage.getItem("dark")!=="false")document.body.classList.add("dark")}catch(e){document.body.classList.add("dark")}
 const $=i=>document.getElementById(i);
 function chips(box,list,cur,set){box.innerHTML="";list.forEach(t=>{const b=document.createElement("button");b.textContent=t;if(t===cur)b.className="on";b.onclick=()=>{set(t);draw()};box.append(b)})}
@@ -42,10 +40,11 @@ function draw(){
   const inCat=P.filter(x=>x.c===cat), brands=[...new Set(inCat.map(x=>x.b).filter(Boolean))];
   chips($("brands"),brands.length?["Все",...brands]:[],brand,v=>brand=v);
   $("list").innerHTML="";
+  if(!inCat.length)$("list").innerHTML=`<p class="empty">${state}</p>`;
   inCat.filter(x=>brand==="Все"||x.b===brand).forEach(x=>{
     const d=document.createElement("div");d.className="card";
     d.innerHTML=`<img alt=""><span></span><b>${x.p} руб.</b>`+(x.s.length?`<select aria-label="Размер"><option value="">Размер</option>${x.s.map(v=>`<option>${v}</option>`).join("")}</select>`:"")+`<a target="_blank" rel="noopener">Заказать</a>`;
-    const im=d.querySelector("img");im.src=x.img;im.alt=x.n;d.querySelector("span").textContent=x.n;
+    const im=d.querySelector("img");im.src=x.img;if(x.img.startsWith("http"))im.className="photo";im.alt=x.n;d.querySelector("span").textContent=x.n;
     const a=d.querySelector("a"), sel=d.querySelector("select");
     const link=()=>a.href="https://t.me/minsksneaker?text="+encodeURIComponent("Здравствуйте! Хочу заказать "+x.n+(sel&&sel.value?", размер "+sel.value:", подскажите по размеру"));
     link();if(sel)sel.onchange=link;$("list").append(d);
@@ -53,5 +52,7 @@ function draw(){
 }
 draw();
 // новинки из Telegram-канала
-fetch("/api/feed").then(r=>r.ok?r.json():[]).then(list=>{if(list.length){P.unshift(...list);draw()}}).catch(()=>{});
+const clean=n=>n.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").replace(/скидк[аи]\s+на\s+|\s+на\s+скидке|распродажа/gi,"").trim()||"Новинка";
+const empty=()=>{state='Сейчас список не загрузился. Напишите нам в <a href="https://t.me/minsksneaker">Telegram</a>.';draw()};
+fetch("/api/feed").then(r=>r.ok?r.json():[]).then(list=>{if(!list.length)return empty();list.forEach(x=>x.n=clean(x.n));P.unshift(...list);draw()}).catch(empty);
 </script></body></html>
