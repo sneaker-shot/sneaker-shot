@@ -39,7 +39,7 @@ const $=i=>document.getElementById(i);
 function chips(box,list,cur,set){box.innerHTML="";list.forEach(t=>{const b=document.createElement("button");b.textContent=t;if(t===cur)b.className="on";b.onclick=()=>{set(t);draw()};box.append(b)})}
 let limit=40;
 // имя бота без @, когда создадите Mini App (тогда «Поделиться» даст ссылку в Telegram)
-const BOT="";
+const BOT="sneakershot_by_bot";
 const tg=window.Telegram&&Telegram.WebApp, inTg=!!(tg&&tg.initData);
 if(inTg){tg.ready();tg.expand()}
 const linkTo=id=>BOT?"https://t.me/"+BOT+"?startapp="+id:location.origin+"/shop.html?p="+id;
