@@ -44,11 +44,14 @@ function draw(){
   $("list").innerHTML="";
   inCat.filter(x=>brand==="Все"||x.b===brand).forEach(x=>{
     const d=document.createElement("div");d.className="card";
-    d.innerHTML=`<img src="${x.img}" alt="${x.n}"><span>${x.n}</span><b>${x.p} руб.</b>`+(x.s.length?`<select aria-label="Размер"><option value="">Размер</option>${x.s.map(v=>`<option>${v}</option>`).join("")}</select>`:"")+`<a target="_blank" rel="noopener">Заказать</a>`;
+    d.innerHTML=`<img alt=""><span></span><b>${x.p} руб.</b>`+(x.s.length?`<select aria-label="Размер"><option value="">Размер</option>${x.s.map(v=>`<option>${v}</option>`).join("")}</select>`:"")+`<a target="_blank" rel="noopener">Заказать</a>`;
+    const im=d.querySelector("img");im.src=x.img;im.alt=x.n;d.querySelector("span").textContent=x.n;
     const a=d.querySelector("a"), sel=d.querySelector("select");
     const link=()=>a.href="https://t.me/minsksneaker?text="+encodeURIComponent("Здравствуйте! Хочу заказать "+x.n+(sel&&sel.value?", размер "+sel.value:", подскажите по размеру"));
     link();if(sel)sel.onchange=link;$("list").append(d);
   });
 }
 draw();
+// новинки из Telegram-канала
+fetch("/api/feed").then(r=>r.ok?r.json():[]).then(list=>{if(list.length){P.unshift(...list);draw()}}).catch(()=>{});
 </script></body></html>
