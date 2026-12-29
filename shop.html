@@ -22,10 +22,21 @@ footer{text-align:center;color:var(--muted);margin-top:36px;font-size:13px}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted)}
 .filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}.filters input{flex:1;min-width:180px}.count,.more{text-align:center;color:var(--muted)}
 #one{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:16px}#oneBody,#back{display:block;max-width:420px;margin:0 auto 12px}#oneBody .card img.photo{aspect-ratio:auto}
+.photos{color:var(--muted);text-align:center;cursor:pointer}.gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px}.card .gallery img{flex:0 0 100%;aspect-ratio:3/4;object-fit:contain;scroll-snap-align:center;background:none}.info{margin-top:36px}.info details{border-bottom:1px solid var(--line);padding:12px 4px}.info summary{cursor:pointer}
+header{justify-content:center!important;gap:22px}
+header a{display:block;width:44px;height:44px;border-radius:50%;transition:transform .15s}
+header a img,header a svg{display:block;width:44px!important;height:44px!important;border-radius:50%}
+header a.on{box-shadow:0 0 0 3px var(--acc),0 0 16px var(--acc)}
+header a:hover{transform:scale(1.1)}
+#cats{margin-top:24px}
+.marquee{position:fixed;left:0;right:0;bottom:0;z-index:10;overflow:hidden;white-space:nowrap;background:var(--acc);color:#fff;padding:11px 0;font-weight:600}
+.marquee div{display:inline-block;animation:run 25s linear infinite}
+.marquee span{display:inline-block;padding-right:60px}
+@keyframes run{to{transform:translateX(-50%)}}
 </style><script src="https://telegram.org/js/telegram-web-app.js"></script></head><body>
-<header><a href="index.html" title="Мои вкладки"><img src="logo.png" alt="SNEAKER SHOT"></a><nav><a href="https://t.me/minsksneaker" target="_blank" rel="noopener">Telegram</a><a href="https://www.instagram.com/sneaker.shot.by/" target="_blank" rel="noopener">Instagram</a></nav></header>
-<main><h1>✳ Что ищете?</h1><div class="chips" id="cats"></div><div class="chips" id="genders"></div><div class="chips" id="brands"></div><div class="filters"><input id="q" type="search" placeholder="Поиск: Nike, мех, чёрные…"><select id="size" aria-label="Мой размер"><option value="">Мой размер</option></select><select id="sort" aria-label="Сортировка"><option value="">Сначала новые</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option></select></div><p class="count" id="count"></p><div class="grid" id="list"></div><p class="more"><button id="more">Показать ещё</button></p>
-<div id="one" hidden><button id="back">← Все модели</button><div id="oneBody"></div></div><footer>Доставка по Беларуси 2–3 дня • Оплата при получении • Гарантия • Обмен и возврат • Подарки</footer></main>
+<header><a class="on" href="shop.html" aria-label="Сайт" aria-current="page"><img src="logo.png" alt="SNEAKER SHOT"></a><a href="https://www.instagram.com/sneaker.shot.by/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#feda75"/><stop offset=".5" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="12" fill="url(#ig)"/><g fill="none" stroke="#fff" stroke-width="1.6"><rect x="6" y="6" width="12" height="12" rx="4"/><circle cx="12" cy="12" r="2.8"/></g><circle cx="15.6" cy="8.4" r="1" fill="#fff"/></svg></a><a href="https://t.me/minsksneaker" target="_blank" rel="noopener" aria-label="Telegram"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path fill="#fff" d="M5 11.8 17.4 7c.6-.2 1.1.1.9 1L16.2 18c-.2.7-.6.9-1.2.5l-3.2-2.4-1.6 1.5c-.2.2-.3.3-.6.3l.2-3.3 6-5.4c.3-.2-.1-.4-.4-.1l-7.4 4.6L5 12.7c-.7-.2-.7-.6 0-.9Z"/></svg></a></header>
+<main><div class="chips" id="cats"></div><div class="chips" id="genders"></div><div class="chips" id="brands"></div><div class="filters"><input id="q" type="search" placeholder="Поиск: Nike, мех, чёрные…"><select id="size" aria-label="Мой размер"><option value="">Мой размер</option></select><select id="sort" aria-label="Сортировка"><option value="">Сначала новые</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option></select></div><p class="count" id="count"></p><div class="grid" id="list"></div><p class="more"><button id="more">Показать ещё</button></p>
+<div id="one" hidden><button id="back">← Все модели</button><div id="oneBody"></div></div><div class="marquee"><div><span>🚕 Доставка по Минску курьером • 📦 По Беларуси Европочтой 2–3 дня • 💵 Оплата при получении • ✅ Гарантия • 🔄 Обмен и возврат без проблем</span><span aria-hidden="true">🚕 Доставка по Минску курьером • 📦 По Беларуси Европочтой 2–3 дня • 💵 Оплата при получении • ✅ Гарантия • 🔄 Обмен и возврат без проблем</span></div></div></main>
 <script>
 // ТОВАРЫ: одна строка на товар
 const S=[36,37,38,39,40,41,42,43,44,45,46];
@@ -54,7 +65,11 @@ function card(x){
   d.innerHTML=`<img alt=""><span></span><b>${+x.p} руб.</b>`+(x.s.length?`<select aria-label="Размер"><option value="">Размер</option>${x.s.map(v=>`<option>${+v}</option>`).join("")}</select>`:"")+`<a target="_blank" rel="noopener">Заказать</a><button class="share">Поделиться</button>`;
   const im=d.querySelector("img");im.loading="lazy";im.src=x.img;im.alt=x.n;if(x.img.startsWith("http"))im.className="photo";
   im.onclick=()=>show(x.id,x);
+  const many=x.imgs&&x.imgs.length>1;
+  if(many){const b=document.createElement("small");b.textContent="Все фото: "+x.imgs.length;b.className="photos";b.onclick=()=>show(x.id,x);im.after(b)}
   d.querySelector("span").textContent=x.n;
+  const my=$("size").value, own=d.querySelector("select");
+  if(own&&x.s.includes(+my))own.value=my;
   const a=d.querySelector("a"), sel=d.querySelector("select");
   const link=()=>a.href="https://t.me/minsksneaker?text="+encodeURIComponent("Здравствуйте! Хочу заказать "+x.n+(sel&&sel.value?", размер "+sel.value:", подскажите по размеру")+(x.id?"\n"+linkTo(x.id):""));
   link();if(sel)sel.onchange=link;
@@ -69,7 +84,15 @@ async function show(id,x){
   if(!x)x=P.find(i=>i.id==id);
   if(!x&&/^w?\d+$/.test(id))try{const n=+id.replace("w","");const d=await(await fetch("/api/feed?c="+(id[0]==="w"?"w":"m")+"&before="+(n+1))).json();x=d.items.find(i=>i.id==id);if(x)x.n=clean(x.n)}catch(e){}
   body.innerHTML="";
-  if(x)body.append(card(x));else body.innerHTML='<p class="empty">Эта пара уже продана или снята. Посмотрите другие.</p>';
+  if(x){
+    const c=card(x);body.append(c);
+    if(x.imgs&&x.imgs.length>1){
+      const g=document.createElement("div");g.className="gallery";
+      x.imgs.forEach((u,i)=>{const im=document.createElement("img");im.src=u;im.alt=x.n+", фото "+(i+1);g.append(im)});
+      c.querySelector("img").replaceWith(g);
+      c.querySelector(".photos").textContent="Листайте фото: "+x.imgs.length;
+    }
+  }else body.innerHTML='<p class="empty">Эта пара уже продана или снята. Посмотрите другие.</p>';
 }
 function draw(){
   chips($("cats"),["Кроссовки","Одежда"],cat,v=>{cat=v;brand="Все"});
@@ -90,7 +113,9 @@ draw();
 // новинки из Telegram-канала
 const clean=n=>n.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").replace(/скидк[аи]\s+на\s+|\s+на\s+скидке|распродажа/gi,"").trim()||"Новинка";
 for(let n=36;n<=46;n++)$("size").add(new Option(n+" размер",n));
-["q","size","sort"].forEach(i=>$(i).oninput=()=>{limit=40;draw()});
+["q","size","sort"].forEach(i=>$(i).oninput=()=>{limit=40;if(i==="size")try{localStorage.setItem("size",$("size").value)}catch(e){}draw()});
+try{$("size").value=localStorage.getItem("size")||""}catch(e){}
+draw();
 $("more").onclick=()=>{limit+=40;draw()};
 $("back").onclick=()=>{$("one").hidden=true;history.replaceState(null,"",location.pathname)};
 const qs=new URLSearchParams(location.search);

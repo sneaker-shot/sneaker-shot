@@ -29,7 +29,8 @@ export function parse(html){
     const first=text.split("\n")[0].trim();
     const name=/руб|размер|доставк/i.test(first) ? (brand||"Новинка") : first.slice(0,60);
     const d=Date.parse((m.match(/<time datetime="([^"]+)"/)||[])[1])||0;
-    return {d, id:(m.match(/data-post="[^"\/]+\/(\d+)"/)||[])[1], img, t:text.slice(0,200), n:name, b:brand, p:+price, s:sizes, c:/куртк|худи|футболк|штаны|анорак|свитшот/i.test(text)?"Одежда":"Кроссовки"};
+    const imgs=[...m.matchAll(/tgme_widget_message_photo_wrap[^>]*?background-image:url\('([^']+)'\)/g)].map(p=>p[1]);
+    return {imgs, d, id:(m.match(/data-post="[^"\/]+\/(\d+)"/)||[])[1], img, t:text.slice(0,200), n:name, b:brand, p:+price, s:sizes, c:/куртк|худи|футболк|штаны|анорак|свитшот/i.test(text)?"Одежда":"Кроссовки"};
   }).filter(Boolean).reverse();
 }
 // одна страница канала (около 20 сообщений); next нужен для более старых
