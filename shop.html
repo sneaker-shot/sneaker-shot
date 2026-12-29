@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SNEAKER SHOT</title><style>*{box-sizing:border-box}[hidden]{display:none!important}
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SNEAKER SHOT</title><meta property="og:type" content="website"><meta property="og:title" content="SNEAKER SHOT — кроссовки в Беларуси"><meta property="og:description" content="Каталог с подбором по размеру. Доставка по Беларуси, оплата при получении."><meta property="og:image" content="https://sneaker-shot.netlify.app/preview.jpg"><meta property="og:url" content="https://sneaker-shot.netlify.app/"><meta name="twitter:card" content="summary_large_image"><style>*{box-sizing:border-box}[hidden]{display:none!important}
 :root{--bg:#faf9f5;--card:#fff;--ink:#1f1e1d;--muted:#77746b;--line:#e6e3d9;--acc:#c96442}
 body.dark{--bg:#1a1a1a;--card:#2f2f2e;--ink:#ecebe6;--muted:#a6a298;--line:#414140;background-image:radial-gradient(#fff5 1px,transparent 1.5px),radial-gradient(#fff3 1px,transparent 1.5px);background-size:190px 230px,310px 170px}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,"Segoe UI",Roboto,sans-serif;padding:20px 14px 100px}
@@ -33,10 +33,36 @@ header a:hover{transform:scale(1.1)}
 .marquee div{display:inline-block;animation:run 25s linear infinite}
 .marquee span{display:inline-block;padding-right:60px}
 @keyframes run{to{transform:translateX(-50%)}}
+.new{position:absolute;top:18px;left:18px;background:var(--acc);color:#fff;border-radius:8px;padding:3px 8px;font:600 12px sans-serif;font-style:normal}
+.card .row{display:flex;gap:6px}.row button{flex:1;padding:8px 4px;font-size:13px}.row button:first-child{flex:0 0 44px;font-size:18px}
+.fab{position:fixed;right:12px;bottom:56px;z-index:25;display:flex;gap:8px}.fab button{box-shadow:0 4px 16px #0006;border-radius:30px}
+#panel{position:fixed;inset:0;z-index:30;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:min(480px,100%);max-height:80vh;overflow:auto;padding:16px;border-radius:18px 18px 0 0}
+.line{display:flex;gap:6px;margin:8px 0}.line button:first-child{flex:1;text-align:left}
+#order{width:100%;background:var(--acc);color:#fff;border-color:var(--acc)}
+#reviews{max-width:860px;margin:32px auto}#revList img{flex:0 0 min(280px,80%);height:420px;object-fit:contain}
+#design{width:44px;height:44px;border-radius:50%;padding:0;font-size:22px}
+/* светлый: галерея */
+body[data-d=light]{--bg:#f7f5f1;--card:#fff;--ink:#1c1b19;--muted:#6f6b63;--line:#e8e3da;--acc:#1c1b19;background-image:none}
+body[data-d=light] .card{border-radius:6px;text-align:center}body[data-d=light] .card span{font:17px Georgia,serif}
+body[data-d=light] .card img.photo{border-radius:2px}
+/* каталог: строгая сетка */
+body[data-d=grid]{--bg:#fff;--card:#fff;--ink:#0c0c0c;--muted:#666;--line:#dcdcdc;--acc:#d7261e;background-image:none;font-family:Helvetica,Arial,sans-serif}
+body[data-d=grid] .card,body[data-d=grid] button,body[data-d=grid] input,body[data-d=grid] select,body[data-d=grid] .card a,body[data-d=grid] .card img{border-radius:0}
+body[data-d=grid] .card{border-width:1px 0 0;border-top:2px solid var(--ink);padding:10px 0}
+body[data-d=grid] .card span{text-transform:uppercase;font-size:13px;letter-spacing:.04em}body[data-d=grid] .card b{font-size:22px}
+/* премиум: чёрный и золото */
+body[data-d=gold]{--bg:#0d0c0a;--card:#16140f;--ink:#f1ead9;--muted:#a89c80;--line:#3a3322;--acc:#c9a961;background-image:none}
+body[data-d=gold] .card{border-radius:2px;text-align:center}body[data-d=gold] .card span{font:16px Georgia,serif;letter-spacing:.05em}body[data-d=gold] .card b{color:var(--acc);font-weight:400;font-family:Georgia,serif}
+body[data-d=gold] .card a,body[data-d=gold] .chips button.on,body[data-d=gold] #order,body[data-d=gold] .marquee{color:#14110a}
+body[data-d=gold] .card a{border-radius:2px;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
 </style><script src="https://telegram.org/js/telegram-web-app.js"></script></head><body>
-<header><a class="on" href="shop.html" aria-label="Сайт" aria-current="page"><img src="logo.png" alt="SNEAKER SHOT"></a><a href="https://www.instagram.com/sneaker.shot.by/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#feda75"/><stop offset=".5" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="12" fill="url(#ig)"/><g fill="none" stroke="#fff" stroke-width="1.6"><rect x="6" y="6" width="12" height="12" rx="4"/><circle cx="12" cy="12" r="2.8"/></g><circle cx="15.6" cy="8.4" r="1" fill="#fff"/></svg></a><a href="https://t.me/minsksneaker" target="_blank" rel="noopener" aria-label="Telegram"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path fill="#fff" d="M5 11.8 17.4 7c.6-.2 1.1.1.9 1L16.2 18c-.2.7-.6.9-1.2.5l-3.2-2.4-1.6 1.5c-.2.2-.3.3-.6.3l.2-3.3 6-5.4c.3-.2-.1-.4-.4-.1l-7.4 4.6L5 12.7c-.7-.2-.7-.6 0-.9Z"/></svg></a></header>
+<header><a class="on" href="shop.html" aria-label="Сайт" aria-current="page"><img src="logo.png" alt="SNEAKER SHOT"></a><a href="https://www.instagram.com/sneaker.shot.by/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#feda75"/><stop offset=".5" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="12" fill="url(#ig)"/><g fill="none" stroke="#fff" stroke-width="1.6"><rect x="6" y="6" width="12" height="12" rx="4"/><circle cx="12" cy="12" r="2.8"/></g><circle cx="15.6" cy="8.4" r="1" fill="#fff"/></svg></a><a href="https://t.me/minsksneaker" target="_blank" rel="noopener" aria-label="Telegram"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path fill="#fff" d="M5 11.8 17.4 7c.6-.2 1.1.1.9 1L16.2 18c-.2.7-.6.9-1.2.5l-3.2-2.4-1.6 1.5c-.2.2-.3.3-.6.3l.2-3.3 6-5.4c.3-.2-.1-.4-.4-.1l-7.4 4.6L5 12.7c-.7-.2-.7-.6 0-.9Z"/></svg></a><button id="design" title="Сменить дизайн" aria-label="Сменить дизайн">◐</button></header>
 <main><div class="chips" id="cats"></div><div class="chips" id="genders"></div><div class="chips" id="brands"></div><div class="filters"><input id="q" type="search" placeholder="Поиск: Nike, мех, чёрные…"><select id="size" aria-label="Мой размер"><option value="">Мой размер</option></select><select id="sort" aria-label="Сортировка"><option value="">Сначала новые</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option></select></div><p class="count" id="count"></p><div class="grid" id="list"></div><p class="more"><button id="more">Показать ещё</button></p>
-<div id="one" hidden><button id="back">← Все модели</button><div id="oneBody"></div></div><div class="marquee"><div><span>🚕 Доставка по Минску курьером • 📦 По Беларуси Европочтой 2–3 дня • 💵 Оплата при получении • ✅ Гарантия • 🔄 Обмен и возврат без проблем</span><span aria-hidden="true">🚕 Доставка по Минску курьером • 📦 По Беларуси Европочтой 2–3 дня • 💵 Оплата при получении • ✅ Гарантия • 🔄 Обмен и возврат без проблем</span></div></div></main>
+<div id="one" hidden><button id="back">← Все модели</button><div id="oneBody"></div></div><details id="reviews" hidden><summary>Отзывы покупателей</summary><div class="gallery" id="revList"></div></details>
+<div class="fab"><button id="favBtn" aria-label="Избранное">♡ 0</button><button id="cartBtn" aria-label="Корзина">🛒 0</button></div>
+<div id="panel" hidden><div class="sheet"><button id="close">✕ Закрыть</button><h2 id="panelTitle"></h2><div id="panelList"></div><button id="order" hidden></button></div></div>
+<div class="marquee"><div><span>🚕 Доставка по Минску курьером • 📦 По Беларуси Европочтой 2–3 дня • 💵 Оплата при получении • ✅ Гарантия • 🔄 Обмен и возврат без проблем</span><span aria-hidden="true">🚕 Доставка по Минску курьером • 📦 По Беларуси Европочтой 2–3 дня • 💵 Оплата при получении • ✅ Гарантия • 🔄 Обмен и возврат без проблем</span></div></div></main>
 <script>
 // ТОВАРЫ: одна строка на товар
 const S=[36,37,38,39,40,41,42,43,44,45,46];
@@ -49,6 +75,34 @@ try{if(localStorage.getItem("dark")!=="false")document.body.classList.add("dark"
 const $=i=>document.getElementById(i);
 function chips(box,list,cur,set){box.innerHTML="";list.forEach(t=>{const b=document.createElement("button");b.textContent=t;if(t===cur)b.className="on";b.onclick=()=>{set(t);draw()};box.append(b)})}
 let limit=40, gender="Все";
+const store={fav:[],cart:[]};
+try{for(const k in store)store[k]=JSON.parse(localStorage.getItem(k))||[]}catch(e){}
+const has=(k,key)=>store[k].some(i=>i.key===key);
+function save(){
+  try{for(const k in store)localStorage.setItem(k,JSON.stringify(store[k]))}catch(e){}
+  document.getElementById("favBtn").textContent="♡ "+store.fav.length;
+  document.getElementById("cartBtn").textContent="🛒 "+store.cart.length;
+}
+function toggle(k,x,key,size){
+  const i=store[k].findIndex(i=>i.key===key);
+  if(i>=0)store[k].splice(i,1);else store[k].push({key,id:x.id,n:x.n,p:x.p,size:size||""});
+  save();
+}
+function panel(k){
+  const box=$("panel"), list=$("panelList");box.hidden=false;list.innerHTML="";
+  $("panelTitle").textContent=k==="cart"?"Корзина":"Избранное";
+  if(!store[k].length)list.textContent="Пока пусто.";
+  store[k].forEach(i=>{
+    const r=document.createElement("div"), t=document.createElement("button"), del=document.createElement("button");r.className="line";
+    t.textContent=i.n+(i.size?", "+i.size+" р.":"")+" — "+i.p+" руб.";t.onclick=()=>{box.hidden=true;if(i.id)show(i.id)};
+    del.textContent="×";del.setAttribute("aria-label","Убрать");del.onclick=()=>{store[k]=store[k].filter(o=>o!==i);save();panel(k);draw()};
+    r.append(t,del);list.append(r);
+  });
+  const o=$("order");o.hidden=k!=="cart"||!store.cart.length;
+  const sum=store.cart.reduce((s,i)=>s+ +i.p,0);
+  o.textContent="Заказать всё: "+sum+" руб.";
+  o.onclick=()=>openTg("https://t.me/minsksneaker?text="+encodeURIComponent("Здравствуйте! Хочу заказать:\n"+store.cart.map((i,n)=>(n+1)+") "+i.n+(i.size?", размер "+i.size:", подскажите по размеру")+" — "+i.p+" руб.").join("\n")+"\nИтого: "+sum+" руб."));
+}
 // имя бота без @, когда создадите Mini App (тогда «Поделиться» даст ссылку в Telegram)
 const BOT="sneakershot_by_bot";
 const tg=window.Telegram&&Telegram.WebApp, inTg=!!(tg&&tg.initData);
@@ -75,6 +129,14 @@ function card(x){
   link();if(sel)sel.onchange=link;
   a.onclick=e=>{if(inTg){e.preventDefault();openTg(a.href)}};
   d.querySelector(".share").onclick=()=>share(x);
+  if(x.d&&Date.now()-x.d<3*864e5){const b=document.createElement("em");b.className="new";b.textContent="Новинка";d.append(b)}
+  const row=document.createElement("div");row.className="row";
+  const like=document.createElement("button"), add=document.createElement("button"), key=x.id||x.n;
+  const paint=()=>{like.textContent=has("fav",key)?"♥":"♡";add.textContent=has("cart",key)?"В корзине ✓":"В корзину"};
+  like.setAttribute("aria-label","В избранное");like.onclick=()=>{toggle("fav",x,key);paint()};
+  add.onclick=()=>{toggle("cart",x,key,sel&&sel.value);paint()};
+  if(sel)sel.addEventListener("change",()=>{const i=store.cart.find(i=>i.key===key);if(i){i.size=sel.value;save()}});
+  paint();row.append(like,add);d.append(row);
   return d;
 }
 // одна пара на весь экран
@@ -141,4 +203,12 @@ Promise.all([load("m"),load("w")]).then(()=>{
   draw();
 });
 if(start)show(start);
+const DESIGNS=["","light","grid","gold"], NAMES=["Тёмный","Светлый","Каталог","Премиум"];
+let design=0;try{design=Math.max(0,DESIGNS.indexOf(localStorage.getItem("design")||""))}catch(e){}
+function setDesign(){document.body.dataset.d=DESIGNS[design];$("design").title="Дизайн: "+NAMES[design];try{localStorage.setItem("design",DESIGNS[design])}catch(e){}}
+$("design").onclick=()=>{design=(design+1)%DESIGNS.length;setDesign()};setDesign();
+$("favBtn").onclick=()=>panel("fav");$("cartBtn").onclick=()=>panel("cart");
+$("close").onclick=()=>{$("panel").hidden=true};save();
+// отзывы: загрузите в репозиторий файлы review1.jpg, review2.jpg … review20.jpg
+for(let n=1;n<=20;n++){const im=new Image();im.alt="Отзыв "+n;im.style.order=n;im.onload=()=>{$("revList").append(im);$("reviews").hidden=false};im.src="review"+n+".jpg"}
 </script></body></html>
