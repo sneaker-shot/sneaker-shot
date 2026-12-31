@@ -63,6 +63,18 @@ header a img{width:100%!important;height:100%!important}
 header svg.ic{width:22px!important;height:22px!important;border-radius:0}
 header a.on{box-shadow:none;border-color:var(--ink);outline:1px solid var(--ink);outline-offset:3px}
 header a:hover,#design:hover{border-color:var(--ink);transform:none}
+/* лента как в TikTok */
+#one{display:flex;flex-direction:column;overflow:hidden;padding:8px 8px 58px}
+#one[hidden]{display:none!important}
+#back{flex:0 0 auto;margin:0 auto 8px}
+#oneBody{position:relative;flex:1;min-height:0;width:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;margin:0 auto}
+.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding-bottom:8px;box-sizing:border-box}
+#oneBody .card{height:100%;box-sizing:border-box}
+#oneBody .card>img,#oneBody .card .gallery{flex:1;min-height:0;width:100%}
+#oneBody .card>img{aspect-ratio:auto!important;object-fit:contain!important}
+#oneBody .card .gallery img{height:100%;aspect-ratio:auto;object-fit:contain}
+#oneBody .card .gallery{overflow-y:hidden;overscroll-behavior-y:auto;touch-action:pan-x pan-y;flex:1 1 0}
+#oneBody .card .gallery img{height:100%;min-height:0}
 </style><script src="https://telegram.org/js/telegram-web-app.js"></script><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&display=swap" rel="stylesheet"></head><body>
 <header><a class="on" href="shop.html" aria-label="Сайт" aria-current="page"><img src="logo.png" alt="SNEAKER SHOT"></a><a href="https://www.instagram.com/sneaker.shot.by/" target="_blank" rel="noopener" aria-label="Instagram"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.2 6.8h.01"/></svg></a><a href="https://t.me/minsksneaker" target="_blank" rel="noopener" aria-label="Telegram"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 4 3.5 10.8l5.3 1.9 2 6 3-3.6 4.4 3.2z"/><path d="m8.8 12.7 8-5.4-6 7.4"/></svg></a><button id="design" title="Сменить дизайн" aria-label="Сменить дизайн"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor"/></svg></button></header>
 <main><div class="chips" id="cats"></div><div class="chips" id="genders"></div><div class="chips" id="brands"></div><div class="filters"><input id="q" type="search" placeholder="Поиск: Nike, мех, чёрные…"><select id="size" aria-label="Мой размер"><option value="">Мой размер</option></select><select id="sort" aria-label="Сортировка"><option value="">Сначала новые</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option></select></div><p class="count" id="count"></p><div class="grid" id="list"></div><p class="more"><button id="more">Показать ещё</button></p>
@@ -112,22 +124,36 @@ function card(x){
   if(x.d&&Date.now()-x.d<3*864e5){const b=document.createElement("em");b.className="new";b.textContent="Новинка";d.append(b)}
   return d;
 }
-// одна пара на весь экран
+// лента на весь экран: листается вверх и вниз
+let feedList=[], watcher=null;
+function slide(x){
+  const w=document.createElement("div"), c=card(x);w.className="slide";w.dataset.id=x.id||"";w.append(c);
+  const small=c.querySelector(".photos");
+  if(x.imgs&&x.imgs.length>1){
+    const g=document.createElement("div");g.className="gallery";
+    x.imgs.forEach((u,i)=>{const im=document.createElement("img");im.loading="lazy";im.src=u;im.alt=x.n+", фото "+(i+1);g.append(im)});
+    c.querySelector("img").replaceWith(g);
+    if(small)small.textContent="Фото вбок: "+x.imgs.length+" · следующая пара вверх";
+  }else c.querySelector("img").onclick=null;
+  return w;
+}
 async function show(id,x){
-  const box=$("one"), body=$("oneBody");box.hidden=false;body.innerHTML='<p class="empty">Загружаем…</p>';
-  history.replaceState(null,"","?p="+id+location.hash);
+  const box=$("one"), body=$("oneBody");box.hidden=false;document.body.style.overflow="hidden";
+  body.innerHTML='<p class="empty">Загружаем…</p>';
   if(!x)x=P.find(i=>i.id==id);
   if(!x&&/^[wc]?\d+$/.test(id))try{const n=+id.replace(/\D/g,"");const d=await(await fetch("/api/feed?c="+(/^[wc]/.test(id)?id[0]:"m")+"&before="+(n+1))).json();x=d.items.find(i=>i.id==id);if(x)x.n=clean(x.n)}catch(e){}
+  if(box.hidden)return;
   body.innerHTML="";
-  if(x){
-    const c=card(x);body.append(c);
-    if(x.imgs&&x.imgs.length>1){
-      const g=document.createElement("div");g.className="gallery";
-      x.imgs.forEach((u,i)=>{const im=document.createElement("img");im.src=u;im.alt=x.n+", фото "+(i+1);g.append(im)});
-      c.querySelector("img").replaceWith(g);
-      c.querySelector(".photos").textContent="Листайте фото: "+x.imgs.length;
-    }
-  }else body.innerHTML='<p class="empty">Эта пара уже продана или снята. Посмотрите другие.</p>';
+  if(!x){body.innerHTML='<p class="empty">Эта вещь уже продана или снята. Посмотрите другие.</p>';return}
+  // берём тот же список, что на экране: с фильтрами и сортировкой
+  const list=feedList.includes(x)?feedList:[x,...feedList.filter(i=>i.c===x.c&&i.id!==x.id)];
+  list.forEach(i=>body.append(slide(i)));
+  const at=body.children[list.indexOf(x)];if(at)body.scrollTop=at.offsetTop;
+  if(watcher)watcher.disconnect();
+  if(window.IntersectionObserver){
+    watcher=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.target.dataset.id)history.replaceState(null,"","?p="+e.target.dataset.id+location.hash)}),{root:body,threshold:.6});
+    [...body.children].forEach(el=>watcher.observe(el));
+  }
 }
 function draw(){
   chips($("cats"),["Кроссовки","Одежда"],cat,v=>{cat=v;brand="Все";limit=40;sizes()});
@@ -143,6 +169,7 @@ function draw(){
   if(size){const b=document.createElement("button");b.textContent="Показан только "+size+" размер · показать все";b.onclick=()=>{$("size").value="";try{localStorage.removeItem("size_"+gender+cat)}catch(e){}draw()};$("count").append(document.createElement("br"),b)}
   $("more").hidden=found.length<=limit;
   if(inCat.length&&!found.length)$("list").innerHTML='<p class="empty">Ничего не нашлось. Попробуйте другой размер или бренд.</p>';
+  feedList=found;
   found.slice(0,limit).forEach(x=>$("list").append(card(x)));
 }
 draw();
@@ -152,7 +179,7 @@ const clean=n=>n.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").replace
 sizes();
 draw();
 $("more").onclick=()=>{limit+=40;draw()};
-$("back").onclick=()=>{$("one").hidden=true;history.replaceState(null,"",location.pathname)};
+$("back").onclick=()=>{$("one").hidden=true;document.body.style.overflow="";$("oneBody").innerHTML="";if(watcher)watcher.disconnect();history.replaceState(null,"",location.pathname)};
 const qs=new URLSearchParams(location.search);
 const start=qs.get("p")||qs.get("tgWebAppStartParam")||(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param);
 // оба канала: грузим страницу за страницей, от новых к старым
