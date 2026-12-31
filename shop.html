@@ -75,6 +75,7 @@ header a:hover,#design:hover{border-color:var(--ink);transform:none}
 #oneBody .card .gallery img{height:100%;aspect-ratio:auto;object-fit:contain}
 #oneBody .card .gallery{overflow-y:hidden;overscroll-behavior-y:auto;touch-action:pan-x pan-y;flex:1 1 0}
 #oneBody .card .gallery img{height:100%;min-height:0}
+.card .new.hot{background:#e5383b!important;color:#fff!important}.card.sale b{color:#ff5a5f}body[data-d=white] .card.sale b{color:#d7263d}
 </style><script src="https://telegram.org/js/telegram-web-app.js"></script><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&display=swap" rel="stylesheet"></head><body>
 <header><a class="on" href="shop.html" aria-label="Сайт" aria-current="page"><img src="logo.png" alt="SNEAKER SHOT"></a><a href="https://www.instagram.com/sneaker.shot.by/" target="_blank" rel="noopener" aria-label="Instagram"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.2 6.8h.01"/></svg></a><a href="https://t.me/minsksneaker" target="_blank" rel="noopener" aria-label="Telegram"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 4 3.5 10.8l5.3 1.9 2 6 3-3.6 4.4 3.2z"/><path d="m8.8 12.7 8-5.4-6 7.4"/></svg></a><button id="design" title="Сменить дизайн" aria-label="Сменить дизайн"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor"/></svg></button></header>
 <main><div class="chips" id="cats"></div><div class="chips" id="genders"></div><div class="chips" id="brands"></div><div class="filters"><input id="q" type="search" placeholder="Поиск: Nike, мех, чёрные…"><select id="size" aria-label="Мой размер"><option value="">Мой размер</option></select><select id="sort" aria-label="Сортировка"><option value="">Сначала новые</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option></select></div><p class="count" id="count"></p><div class="grid" id="list"></div><p class="more"><button id="more">Показать ещё</button></p>
@@ -121,9 +122,11 @@ function card(x){
   const link=()=>a.href="https://t.me/minsksneaker?text="+encodeURIComponent("Здравствуйте! Хочу заказать "+x.n+(sel&&sel.value?", размер "+sel.value:", подскажите по размеру")+(x.id?"\n"+linkTo(x.id):""));
   link();if(sel)sel.onchange=link;
   a.onclick=e=>{if(inTg){e.preventDefault();openTg(a.href)}};
-  if(x.g==="s"||(x.d&&Date.now()-x.d<3*864e5)){const b=document.createElement("em");b.className="new";b.textContent=x.g==="s"?"На скидке":"Новинка";d.append(b)}
+  if(sale(x))d.classList.add("sale");
+  if(sale(x)||(x.d&&Date.now()-x.d<3*864e5)){const b=document.createElement("em");b.className=sale(x)?"new hot":"new";b.textContent=sale(x)?"На скидке":"Новинка";d.append(b)}
   return d;
 }
+const sale=x=>x.g==="s"||/скидк|распродаж/i.test(x.t||"");
 // лента на весь экран: листается вверх и вниз
 let feedList=[], watcher=null;
 function slide(x){
@@ -146,7 +149,7 @@ async function show(id,x){
   body.innerHTML="";
   if(!x){body.innerHTML='<p class="empty">Эта вещь уже продана или снята. Посмотрите другие.</p>';return}
   // берём тот же список, что на экране: с фильтрами и сортировкой
-  const list=feedList.includes(x)?feedList:[x,...feedList.filter(i=>i.c===x.c&&i.g===x.g&&i.id!==x.id)];
+  const list=feedList.includes(x)?feedList:[x,...feedList.filter(i=>i.c===x.c&&i.id!==x.id)];
   list.forEach(i=>body.append(slide(i)));
   const at=body.children[list.indexOf(x)];if(at)body.scrollTop=at.offsetTop;
   if(watcher)watcher.disconnect();
@@ -158,7 +161,7 @@ async function show(id,x){
 function draw(){
   chips($("cats"),["Кроссовки","Одежда","Скидки"],cat,v=>{cat=v;brand="Все";limit=40;sizes()});
   chips($("genders"),cat!=="Кроссовки"?[]:["Все","Мужские","Женские"],gender,v=>{gender=v;brand="Все";limit=40;sizes()});
-  const inCat=P.filter(x=>(cat==="Скидки"?x.g==="s":x.g!=="s"&&x.c===cat)&&(cat!=="Кроссовки"||gender==="Все"||!x.g||x.g===(gender==="Женские"?"w":"m"))), brands=[...new Set(inCat.map(x=>x.b).filter(Boolean))];
+  const inCat=P.filter(x=>(cat==="Скидки"?sale(x):x.c===cat)&&(cat!=="Кроссовки"||gender==="Все"||!x.g||x.g==="s"||x.g===(gender==="Женские"?"w":"m"))), brands=[...new Set(inCat.map(x=>x.b).filter(Boolean))];
   chips($("brands"),cat!=="Одежда"&&brands.length?["Все",...brands]:[],brand,v=>brand=v);
   $("list").innerHTML="";
   if(!inCat.length)$("list").innerHTML=`<p class="empty">${state}</p>`;
@@ -180,7 +183,7 @@ sizes();
 draw();
 $("more").onclick=()=>{limit+=40;draw()};
 $("back").onclick=()=>{$("one").hidden=true;document.body.style.overflow="";$("oneBody").innerHTML="";if(watcher)watcher.disconnect();history.replaceState(null,"",location.pathname)};
-const name=x=>{const n=clean(x.n);return x.g==="s"&&n==="Новинка"?"На скидке":n};
+const name=x=>{const n=clean(x.n);return sale(x)&&n==="Новинка"?"На скидке":n};
 const qs=new URLSearchParams(location.search);
 const start=qs.get("p")||qs.get("tgWebAppStartParam")||(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param);
 // оба канала: грузим страницу за страницей, от новых к старым
