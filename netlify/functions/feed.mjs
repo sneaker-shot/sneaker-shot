@@ -1,6 +1,6 @@
 // Берёт последние посты открытого канала и отдаёт их магазину
 // мужской (основной) и женский каналы
-const CHANNELS = {m:"sneakersminskstore", w:"sneaker_shot_by_girl", c:"sneakershot_clothes"};
+const CHANNELS = {m:"sneakersminskstore", w:"sneaker_shot_by_girl", c:"sneakershot_clothes", s:"sneakers_sale_by"};
 const BRANDS = ["New Balance","Native","Timberland","Nike","Adidas","Asics","Jordan","Puma","Reebok","Vans","Fila","Lacoste","Columbia","Merrell","The North Face","Moncler","Umbro","Supreme"];
 // другие написания и модели, по которым узнаём бренд
 const ALIASES = {"New Balance":["new balance","нью ?баланс","\\bnb\\b"],"Nike":["nike","найк","air ?force","air ?max","dunk"],"Adidas":["adidas","адидас","terrex","samba","campus","gazelle"],"Jordan":["jordan","джордан"],"Timberland":["timberland","тимберленд"],"Asics":["asics","асикс"]};
@@ -36,7 +36,7 @@ export function parse(html){
 // одна страница канала (около 20 сообщений); next нужен для более старых
 export default async (req) => {
   const params = new URL(req.url).searchParams;
-  const g = ["w","c"].includes(params.get("c")) ? params.get("c") : "m";
+  const g = ["w","c","s"].includes(params.get("c")) ? params.get("c") : "m";
   const before = (params.get("before")||"").replace(/\D/g,"");
   const r = await fetch("https://t.me/s/"+CHANNELS[g]+(before?"?before="+before:""));
   if(!r.ok) return Response.json({items:[],next:null},{status:502});
