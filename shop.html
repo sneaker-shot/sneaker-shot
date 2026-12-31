@@ -124,9 +124,9 @@ async function show(id,x){
 }
 function draw(){
   chips($("cats"),["Кроссовки","Одежда"],cat,v=>{cat=v;brand="Все";limit=40;sizes()});
-  chips($("genders"),["Все","Мужские","Женские"],gender,v=>{gender=v;brand="Все";limit=40;sizes()});
-  const inCat=P.filter(x=>x.c===cat&&(gender==="Все"||!x.g||x.g===(gender==="Женские"?"w":"m"))), brands=[...new Set(inCat.map(x=>x.b).filter(Boolean))];
-  chips($("brands"),brands.length?["Все",...brands]:[],brand,v=>brand=v);
+  chips($("genders"),cat==="Одежда"?[]:["Все","Мужские","Женские"],gender,v=>{gender=v;brand="Все";limit=40;sizes()});
+  const inCat=P.filter(x=>x.c===cat&&(cat==="Одежда"||gender==="Все"||!x.g||x.g===(gender==="Женские"?"w":"m"))), brands=[...new Set(inCat.map(x=>x.b).filter(Boolean))];
+  chips($("brands"),cat!=="Одежда"&&brands.length?["Все",...brands]:[],brand,v=>brand=v);
   $("list").innerHTML="";
   if(!inCat.length)$("list").innerHTML=`<p class="empty">${state}</p>`;
   const q=$("q").value.trim().toLowerCase(), size=$("size").value, dir=+$("sort").value;
