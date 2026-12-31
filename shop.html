@@ -60,8 +60,6 @@ body{padding-top:calc(58px + env(safe-area-inset-top,0px));padding-bottom:150px}
 <header><a class="on" href="shop.html" aria-label="Сайт" aria-current="page"><img src="logo.png" alt="SNEAKER SHOT"></a><a href="https://www.instagram.com/sneaker.shot.by/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#feda75"/><stop offset=".5" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="12" fill="url(#ig)"/><g fill="none" stroke="#fff" stroke-width="1.6"><rect x="6" y="6" width="12" height="12" rx="4"/><circle cx="12" cy="12" r="2.8"/></g><circle cx="15.6" cy="8.4" r="1" fill="#fff"/></svg></a><a href="https://t.me/minsksneaker" target="_blank" rel="noopener" aria-label="Telegram"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path fill="#fff" d="M5 11.8 17.4 7c.6-.2 1.1.1.9 1L16.2 18c-.2.7-.6.9-1.2.5l-3.2-2.4-1.6 1.5c-.2.2-.3.3-.6.3l.2-3.3 6-5.4c.3-.2-.1-.4-.4-.1l-7.4 4.6L5 12.7c-.7-.2-.7-.6 0-.9Z"/></svg></a><button id="design" title="Сменить дизайн" aria-label="Сменить дизайн">◐</button></header>
 <main><div class="chips" id="cats"></div><div class="chips" id="genders"></div><div class="chips" id="brands"></div><div class="filters"><input id="q" type="search" placeholder="Поиск: Nike, мех, чёрные…"><select id="size" aria-label="Мой размер"><option value="">Мой размер</option></select><select id="sort" aria-label="Сортировка"><option value="">Сначала новые</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option></select></div><p class="count" id="count"></p><div class="grid" id="list"></div><p class="more"><button id="more">Показать ещё</button></p>
 <div id="one" hidden><button id="back">← Все модели</button><div id="oneBody"></div></div><details id="reviews" hidden><summary>Отзывы покупателей</summary><div class="gallery" id="revList"></div></details>
-<div class="fab"><button id="favBtn" aria-label="Избранное">♡ 0</button><button id="cartBtn" aria-label="Корзина">🛒 0</button></div>
-<div id="panel" hidden><div class="sheet"><button id="close">✕ Закрыть</button><h2 id="panelTitle"></h2><div id="panelList"></div><button id="order" hidden></button></div></div>
 <div class="marquee"><div><span>Доставка по Минску курьером<i>/</i>По Беларуси Европочтой 2–3 дня<i>/</i>Оплата при получении<i>/</i>Гарантия<i>/</i>Обмен и возврат без проблем<i>/</i></span><span aria-hidden="true">Доставка по Минску курьером<i>/</i>По Беларуси Европочтой 2–3 дня<i>/</i>Оплата при получении<i>/</i>Гарантия<i>/</i>Обмен и возврат без проблем<i>/</i></span></div></div></main>
 <script>
 // ТОВАРЫ: одна строка на товар
@@ -83,48 +81,16 @@ function sizes(){
   list.forEach(n=>el.add(new Option("Размер "+n,n)));
   el.value=list.includes(v)?v:"";
 }
-const store={fav:[],cart:[]};
-try{for(const k in store)store[k]=JSON.parse(localStorage.getItem(k))||[]}catch(e){}
-const has=(k,key)=>store[k].some(i=>i.key===key);
-function save(){
-  try{for(const k in store)localStorage.setItem(k,JSON.stringify(store[k]))}catch(e){}
-  document.getElementById("favBtn").textContent="♡ "+store.fav.length;
-  document.getElementById("cartBtn").textContent="🛒 "+store.cart.length;
-}
-function toggle(k,x,key,size){
-  const i=store[k].findIndex(i=>i.key===key);
-  if(i>=0)store[k].splice(i,1);else store[k].push({key,id:x.id,n:x.n,p:x.p,size:size||""});
-  save();
-}
-function panel(k){
-  const box=$("panel"), list=$("panelList");box.hidden=false;list.innerHTML="";
-  $("panelTitle").textContent=k==="cart"?"Корзина":"Избранное";
-  if(!store[k].length)list.textContent="Пока пусто.";
-  store[k].forEach(i=>{
-    const r=document.createElement("div"), t=document.createElement("button"), del=document.createElement("button");r.className="line";
-    t.textContent=i.n+(i.size?", "+i.size+" р.":"")+" — "+i.p+" руб.";t.onclick=()=>{box.hidden=true;if(i.id)show(i.id)};
-    del.textContent="×";del.setAttribute("aria-label","Убрать");del.onclick=()=>{store[k]=store[k].filter(o=>o!==i);save();panel(k);draw()};
-    r.append(t,del);list.append(r);
-  });
-  const o=$("order");o.hidden=k!=="cart"||!store.cart.length;
-  const sum=store.cart.reduce((s,i)=>s+ +i.p,0);
-  o.textContent="Заказать всё: "+sum+" руб.";
-  o.onclick=()=>openTg("https://t.me/minsksneaker?text="+encodeURIComponent("Здравствуйте! Хочу заказать:\n"+store.cart.map((i,n)=>(n+1)+") "+i.n+(i.size?", размер "+i.size:", подскажите по размеру")+" — "+i.p+" руб.").join("\n")+"\nИтого: "+sum+" руб."));
-}
+
 // имя бота без @, когда создадите Mini App (тогда «Поделиться» даст ссылку в Telegram)
 const BOT="sneakershot_by_bot";
 const tg=window.Telegram&&Telegram.WebApp, inTg=!!(tg&&tg.initData);
 if(inTg){tg.ready();tg.expand()}
 const linkTo=id=>BOT?"https://t.me/"+BOT+"?startapp="+id:location.origin+"/shop.html?p="+id;
 const openTg=u=>inTg?tg.openTelegramLink(u):window.open(u,"_blank","noopener");
-async function share(x){
-  const url=linkTo(x.id), text=x.n+" — "+x.p+" руб.";
-  if(inTg)return openTg("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text));
-  try{if(navigator.share)return await navigator.share({title:text,url});await navigator.clipboard.writeText(url);alert("Ссылка скопирована")}catch(e){if(e.name!=="AbortError")prompt("Ссылка на пару:",url)}
-}
 function card(x){
   const d=document.createElement("div");d.className="card";
-  d.innerHTML=`<img alt=""><span></span><b>${+x.p} руб.</b>`+(x.s.length?`<select aria-label="Размер"><option value="">Размер</option>${x.s.map(v=>`<option>${String(v).replace(/[^A-Z0-9]/g,"")}</option>`).join("")}</select>`:"")+`<a target="_blank" rel="noopener">Заказать</a><button class="share">Поделиться</button>`;
+  d.innerHTML=`<img alt=""><span></span><b>${+x.p} руб.</b>`+(x.s.length?`<select aria-label="Размер"><option value="">Размер</option>${x.s.map(v=>`<option>${String(v).replace(/[^A-Z0-9]/g,"")}</option>`).join("")}</select>`:"")+`<a target="_blank" rel="noopener">Заказать</a>`;
   const im=d.querySelector("img");im.loading="lazy";im.src=x.img;im.alt=x.n;if(x.img.startsWith("http"))im.className="photo";
   im.onclick=()=>show(x.id,x);
   const many=x.imgs&&x.imgs.length>1;
@@ -136,15 +102,7 @@ function card(x){
   const link=()=>a.href="https://t.me/minsksneaker?text="+encodeURIComponent("Здравствуйте! Хочу заказать "+x.n+(sel&&sel.value?", размер "+sel.value:", подскажите по размеру")+(x.id?"\n"+linkTo(x.id):""));
   link();if(sel)sel.onchange=link;
   a.onclick=e=>{if(inTg){e.preventDefault();openTg(a.href)}};
-  d.querySelector(".share").onclick=()=>share(x);
   if(x.d&&Date.now()-x.d<3*864e5){const b=document.createElement("em");b.className="new";b.textContent="Новинка";d.append(b)}
-  const row=document.createElement("div");row.className="row";
-  const like=document.createElement("button"), add=document.createElement("button"), key=x.id||x.n;
-  const paint=()=>{like.textContent=has("fav",key)?"♥":"♡";add.textContent=has("cart",key)?"В корзине ✓":"В корзину"};
-  like.setAttribute("aria-label","В избранное");like.onclick=()=>{toggle("fav",x,key);paint()};
-  add.onclick=()=>{toggle("cart",x,key,sel&&sel.value);paint()};
-  if(sel)sel.addEventListener("change",()=>{const i=store.cart.find(i=>i.key===key);if(i){i.size=sel.value;save()}});
-  paint();row.append(like,add);d.append(row);
   return d;
 }
 // одна пара на весь экран
@@ -214,8 +172,6 @@ if(start)show(start);
 let design="graphite";try{if(localStorage.getItem("design")==="white")design="white"}catch(e){}
 function setDesign(){document.body.dataset.d=design;$("design").title=design==="white"?"Графитовая тема":"Белая тема";try{localStorage.setItem("design",design)}catch(e){}}
 $("design").onclick=()=>{design=design==="white"?"graphite":"white";setDesign()};setDesign();
-$("favBtn").onclick=()=>panel("fav");$("cartBtn").onclick=()=>panel("cart");
-$("close").onclick=()=>{$("panel").hidden=true};save();
 // отзывы: загрузите в репозиторий файлы review1.jpg, review2.jpg … review20.jpg
 for(let n=1;n<=20;n++){const im=new Image();im.alt="Отзыв "+n;im.style.order=n;im.onload=()=>{$("revList").append(im);$("reviews").hidden=false};im.src="review"+n+".jpg"}
 </script></body></html>
