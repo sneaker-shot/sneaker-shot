@@ -57,7 +57,7 @@ body{padding-top:calc(58px + env(safe-area-inset-top,0px));padding-bottom:150px}
 .sheet{padding-bottom:90px}
 #one{top:44px}
 </style><script src="https://telegram.org/js/telegram-web-app.js"></script><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&display=swap" rel="stylesheet"></head><body>
-<header><a class="on" href="shop.html" aria-label="Сайт" aria-current="page"><img src="logo.png" alt="SNEAKER SHOT"></a><a href="https://www.instagram.com/sneaker.shot.by/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#feda75"/><stop offset=".5" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="12" fill="url(#ig)"/><g fill="none" stroke="#fff" stroke-width="1.6"><rect x="6" y="6" width="12" height="12" rx="4"/><circle cx="12" cy="12" r="2.8"/></g><circle cx="15.6" cy="8.4" r="1" fill="#fff"/></svg></a><a href="https://t.me/minsksneaker" target="_blank" rel="noopener" aria-label="Telegram"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path fill="#fff" d="M5 11.8 17.4 7c.6-.2 1.1.1.9 1L16.2 18c-.2.7-.6.9-1.2.5l-3.2-2.4-1.6 1.5c-.2.2-.3.3-.6.3l.2-3.3 6-5.4c.3-.2-.1-.4-.4-.1l-7.4 4.6L5 12.7c-.7-.2-.7-.6 0-.9Z"/></svg></a><button id="design" title="Сменить дизайн" aria-label="Сменить дизайн">◐</button></header><p style="text-align:center;margin:14px 0 0"><a href="try.html" style="border:1px solid var(--line);border-radius:30px;padding:8px 18px;display:inline-block">Виртуальная примерка</a></p>
+<header><a class="on" href="shop.html" aria-label="Сайт" aria-current="page"><img src="logo.png" alt="SNEAKER SHOT"></a><a href="https://www.instagram.com/sneaker.shot.by/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#feda75"/><stop offset=".5" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="12" fill="url(#ig)"/><g fill="none" stroke="#fff" stroke-width="1.6"><rect x="6" y="6" width="12" height="12" rx="4"/><circle cx="12" cy="12" r="2.8"/></g><circle cx="15.6" cy="8.4" r="1" fill="#fff"/></svg></a><a href="https://t.me/minsksneaker" target="_blank" rel="noopener" aria-label="Telegram"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path fill="#fff" d="M5 11.8 17.4 7c.6-.2 1.1.1.9 1L16.2 18c-.2.7-.6.9-1.2.5l-3.2-2.4-1.6 1.5c-.2.2-.3.3-.6.3l.2-3.3 6-5.4c.3-.2-.1-.4-.4-.1l-7.4 4.6L5 12.7c-.7-.2-.7-.6 0-.9Z"/></svg></a><button id="design" title="Сменить дизайн" aria-label="Сменить дизайн">◐</button></header>
 <main><div class="chips" id="cats"></div><div class="chips" id="genders"></div><div class="chips" id="brands"></div><div class="filters"><input id="q" type="search" placeholder="Поиск: Nike, мех, чёрные…"><select id="size" aria-label="Мой размер"><option value="">Мой размер</option></select><select id="sort" aria-label="Сортировка"><option value="">Сначала новые</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option></select></div><p class="count" id="count"></p><div class="grid" id="list"></div><p class="more"><button id="more">Показать ещё</button></p>
 <div id="one" hidden><button id="back">← Все модели</button><div id="oneBody"></div></div><details id="reviews" hidden><summary>Отзывы покупателей</summary><div class="gallery" id="revList"></div></details>
 <div class="fab"><button id="favBtn" aria-label="Избранное">♡ 0</button><button id="cartBtn" aria-label="Корзина">🛒 0</button></div>
@@ -77,10 +77,11 @@ function chips(box,list,cur,set){box.innerHTML="";list.forEach(t=>{const b=docum
 let limit=40, gender="Все";
 function sizes(){
   const el=document.getElementById("size"), max=gender==="Женские"?41:46;
-  let v="";try{v=localStorage.getItem("size_"+gender)||""}catch(e){}
+  let v="";try{v=localStorage.getItem("size_"+gender+cat)||""}catch(e){}
   el.innerHTML='<option value="">Все размеры</option>';
-  for(let n=36;n<=max;n++)el.add(new Option(n+" размер",n));
-  el.value=+v<=max?v:"";
+  const list=cat==="Одежда"?["XS","S","M","L","XL","XXL","XXXL"]:Array.from({length:max-35},(_,i)=>String(36+i));
+  list.forEach(n=>el.add(new Option("Размер "+n,n)));
+  el.value=list.includes(v)?v:"";
 }
 const store={fav:[],cart:[]};
 try{for(const k in store)store[k]=JSON.parse(localStorage.getItem(k))||[]}catch(e){}
@@ -123,14 +124,14 @@ async function share(x){
 }
 function card(x){
   const d=document.createElement("div");d.className="card";
-  d.innerHTML=`<img alt=""><span></span><b>${+x.p} руб.</b>`+(x.s.length?`<select aria-label="Размер"><option value="">Размер</option>${x.s.map(v=>`<option>${+v}</option>`).join("")}</select>`:"")+`<a target="_blank" rel="noopener">Заказать</a><button class="share">Поделиться</button>`;
+  d.innerHTML=`<img alt=""><span></span><b>${+x.p} руб.</b>`+(x.s.length?`<select aria-label="Размер"><option value="">Размер</option>${x.s.map(v=>`<option>${String(v).replace(/[^A-Z0-9]/g,"")}</option>`).join("")}</select>`:"")+`<a target="_blank" rel="noopener">Заказать</a><button class="share">Поделиться</button>`;
   const im=d.querySelector("img");im.loading="lazy";im.src=x.img;im.alt=x.n;if(x.img.startsWith("http"))im.className="photo";
   im.onclick=()=>show(x.id,x);
   const many=x.imgs&&x.imgs.length>1;
   if(many){const b=document.createElement("small");b.textContent="Все фото: "+x.imgs.length;b.className="photos";b.onclick=()=>show(x.id,x);im.after(b)}
   d.querySelector("span").textContent=x.n;
   const my=$("size").value, own=d.querySelector("select");
-  if(own&&x.s.includes(+my))own.value=my;
+  if(own&&x.s.map(String).includes(my))own.value=my;
   const a=d.querySelector("a"), sel=d.querySelector("select");
   const link=()=>a.href="https://t.me/minsksneaker?text="+encodeURIComponent("Здравствуйте! Хочу заказать "+x.n+(sel&&sel.value?", размер "+sel.value:", подскажите по размеру")+(x.id?"\n"+linkTo(x.id):""));
   link();if(sel)sel.onchange=link;
@@ -151,7 +152,7 @@ async function show(id,x){
   const box=$("one"), body=$("oneBody");box.hidden=false;body.innerHTML='<p class="empty">Загружаем…</p>';
   history.replaceState(null,"","?p="+id+location.hash);
   if(!x)x=P.find(i=>i.id==id);
-  if(!x&&/^w?\d+$/.test(id))try{const n=+id.replace("w","");const d=await(await fetch("/api/feed?c="+(id[0]==="w"?"w":"m")+"&before="+(n+1))).json();x=d.items.find(i=>i.id==id);if(x)x.n=clean(x.n)}catch(e){}
+  if(!x&&/^[wc]?\d+$/.test(id))try{const n=+id.replace(/\D/g,"");const d=await(await fetch("/api/feed?c="+(/^[wc]/.test(id)?id[0]:"m")+"&before="+(n+1))).json();x=d.items.find(i=>i.id==id);if(x)x.n=clean(x.n)}catch(e){}
   body.innerHTML="";
   if(x){
     const c=card(x);body.append(c);
@@ -164,17 +165,17 @@ async function show(id,x){
   }else body.innerHTML='<p class="empty">Эта пара уже продана или снята. Посмотрите другие.</p>';
 }
 function draw(){
-  chips($("cats"),["Кроссовки","Одежда"],cat,v=>{cat=v;brand="Все"});
+  chips($("cats"),["Кроссовки","Одежда"],cat,v=>{cat=v;brand="Все";limit=40;sizes()});
   chips($("genders"),["Все","Мужские","Женские"],gender,v=>{gender=v;brand="Все";limit=40;sizes()});
-  const inCat=P.filter(x=>x.c===cat&&(gender==="Все"||x.g===(gender==="Женские"?"w":"m"))), brands=[...new Set(inCat.map(x=>x.b).filter(Boolean))];
+  const inCat=P.filter(x=>x.c===cat&&(gender==="Все"||!x.g||x.g===(gender==="Женские"?"w":"m"))), brands=[...new Set(inCat.map(x=>x.b).filter(Boolean))];
   chips($("brands"),brands.length?["Все",...brands]:[],brand,v=>brand=v);
   $("list").innerHTML="";
   if(!inCat.length)$("list").innerHTML=`<p class="empty">${state}</p>`;
-  const q=$("q").value.trim().toLowerCase(), size=+$("size").value, dir=+$("sort").value;
-  const found=inCat.filter(x=>(brand==="Все"||x.b===brand)&&(!size||x.s.includes(size))&&(!q||(x.n+" "+(x.b||"")+" "+(x.t||"")).toLowerCase().includes(q)));
+  const q=$("q").value.trim().toLowerCase(), size=$("size").value, dir=+$("sort").value;
+  const found=inCat.filter(x=>(brand==="Все"||x.b===brand)&&(!size||x.s.map(String).includes(size))&&(!q||(x.n+" "+(x.b||"")+" "+(x.t||"")).toLowerCase().includes(q)));
   found.sort(dir?(a,b)=>(a.p-b.p)*dir:(a,b)=>(b.d||0)-(a.d||0));
   $("count").textContent=found.length?"Найдено: "+found.length:"";
-  if(size){const b=document.createElement("button");b.textContent="Показан только "+size+" размер · показать все";b.onclick=()=>{$("size").value="";try{localStorage.removeItem("size_"+gender)}catch(e){}draw()};$("count").append(document.createElement("br"),b)}
+  if(size){const b=document.createElement("button");b.textContent="Показан только "+size+" размер · показать все";b.onclick=()=>{$("size").value="";try{localStorage.removeItem("size_"+gender+cat)}catch(e){}draw()};$("count").append(document.createElement("br"),b)}
   $("more").hidden=found.length<=limit;
   if(inCat.length&&!found.length)$("list").innerHTML='<p class="empty">Ничего не нашлось. Попробуйте другой размер или бренд.</p>';
   found.slice(0,limit).forEach(x=>$("list").append(card(x)));
@@ -182,7 +183,7 @@ function draw(){
 draw();
 // новинки из Telegram-канала
 const clean=n=>n.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").replace(/скидк[аи]\s+на\s+|\s+на\s+скидке|распродажа/gi,"").trim()||"Новинка";
-["q","size","sort"].forEach(i=>$(i).oninput=()=>{limit=40;if(i==="size")try{localStorage.setItem("size_"+gender,$("size").value)}catch(e){}draw()});
+["q","size","sort"].forEach(i=>$(i).oninput=()=>{limit=40;if(i==="size")try{localStorage.setItem("size_"+gender+cat,$("size").value)}catch(e){}draw()});
 sizes();
 draw();
 $("more").onclick=()=>{limit+=40;draw()};
@@ -205,7 +206,7 @@ async function load(c){
     }
   }catch(e){}
 }
-Promise.all([load("m"),load("w")]).then(()=>{
+Promise.all([load("m"),load("w"),load("c")]).then(()=>{
   state='Список не загрузился. Напишите нам в <a href="https://t.me/minsksneaker">Telegram</a>.';
   draw();
 });

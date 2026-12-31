@@ -1,7 +1,7 @@
 // Берёт последние посты открытого канала и отдаёт их магазину
 // мужской (основной) и женский каналы
-const CHANNELS = {m:"sneakersminskstore", w:"sneaker_shot_by_girl"};
-const BRANDS = ["New Balance","Native","Timberland","Nike","Adidas","Asics","Jordan","Puma","Reebok","Vans","Fila","Lacoste","Columbia","Merrell","The North Face","Moncler"];
+const CHANNELS = {m:"sneakersminskstore", w:"sneaker_shot_by_girl", c:"sneakershot_clothes"};
+const BRANDS = ["New Balance","Native","Timberland","Nike","Adidas","Asics","Jordan","Puma","Reebok","Vans","Fila","Lacoste","Columbia","Merrell","The North Face","Moncler","Umbro","Supreme"];
 // другие написания и модели, по которым узнаём бренд
 const ALIASES = {"New Balance":["new balance","нью ?баланс","\\bnb\\b"],"Nike":["nike","найк","air ?force","air ?max","dunk"],"Adidas":["adidas","адидас","terrex","samba","campus","gazelle"],"Jordan":["jordan","джордан"],"Timberland":["timberland","тимберленд"],"Asics":["asics","асикс"]};
 const RULES = BRANDS.map(b=>[b,new RegExp((ALIASES[b]||[b]).join("|"),"i")]);
@@ -36,7 +36,7 @@ export function parse(html){
 // одна страница канала (около 20 сообщений); next нужен для более старых
 export default async (req) => {
   const params = new URL(req.url).searchParams;
-  const g = params.get("c")==="w" ? "w" : "m";
+  const g = ["w","c"].includes(params.get("c")) ? params.get("c") : "m";
   const before = (params.get("before")||"").replace(/\D/g,"");
   const r = await fetch("https://t.me/s/"+CHANNELS[g]+(before?"?before="+before:""));
   if(!r.ok) return Response.json({items:[],next:null},{status:502});
@@ -44,7 +44,18 @@ export default async (req) => {
   const ids = [...html.matchAll(/data-post="[^"\/]+\/(\d+)"/g)].map(m=>+m[1]);
   const min = ids.length ? Math.min(...ids) : 0;
   const next = min>1 && (!before || min < +before) ? min : null;
-  const items = parse(html).map(x=>({...x, g, id:(g==="w"?"w":"")+x.id}));
+  const items = parse(html).map(x=>{
+    const item = {...x, g, id:(g==="m"?"":g)+x.id};
+    if(g==="c"){
+      // одежда: буквенные размеры, пол только если он назван в посте
+      const after = (x.t.split(/размер\S*/i)[1]||"").split("\n")[0].toUpperCase();
+      const letters = after.match(/(?<![A-ZА-Я])(XXXL|XXL|XL|XS|S|M|L)(?![A-ZА-Я])/g);
+      if(letters) item.s = [...new Set(letters)];
+      item.c = "Одежда";
+      item.g = /женск/i.test(x.t) ? "w" : /мужск/i.test(x.t) ? "m" : "";
+    }
+    return item;
+  });
   return Response.json({items, next}, {headers:{
     "Cache-Control":"public, max-age=60",
     "Netlify-CDN-Cache-Control":"public, max-age="+(before?300:120),
