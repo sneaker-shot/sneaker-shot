@@ -76,6 +76,8 @@ header a:hover,#design:hover{border-color:var(--ink);transform:none}
 #oneBody .card .gallery{overflow-y:hidden;overscroll-behavior-y:auto;touch-action:pan-x pan-y;flex:1 1 0}
 #oneBody .card .gallery img{height:100%;min-height:0}
 .card .new.hot{background:#e5383b!important;color:#fff!important}.card.sale b{color:#ff5a5f}body[data-d=white] .card.sale b{color:#d7263d}
+.card .send{position:absolute;top:18px;right:18px;z-index:2;width:34px;height:34px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#0009;color:#fff;border:0}
+.send svg{width:18px;height:18px}
 </style><script src="https://telegram.org/js/telegram-web-app.js"></script><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&display=swap" rel="stylesheet"></head><body>
 <header><a class="on" href="shop.html" aria-label="Сайт" aria-current="page"><img src="logo.png" alt="SNEAKER SHOT"></a><a href="https://www.instagram.com/sneaker.shot.by/" target="_blank" rel="noopener" aria-label="Instagram"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.2 6.8h.01"/></svg></a><a href="https://t.me/minsksneaker" target="_blank" rel="noopener" aria-label="Telegram"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 4 3.5 10.8l5.3 1.9 2 6 3-3.6 4.4 3.2z"/><path d="m8.8 12.7 8-5.4-6 7.4"/></svg></a><button id="design" title="Сменить дизайн" aria-label="Сменить дизайн"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor"/></svg></button></header>
 <main><div class="chips" id="cats"></div><div class="chips" id="genders"></div><div class="chips" id="brands"></div><div class="filters"><input id="q" type="search" placeholder="Поиск: Nike, мех, чёрные…"><select id="size" aria-label="Мой размер"><option value="">Мой размер</option></select><select id="sort" aria-label="Сортировка"><option value="">Сначала новые</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option></select></div><p class="count" id="count"></p><div class="grid" id="list"></div><p class="more"><button id="more">Показать ещё</button></p>
@@ -104,10 +106,22 @@ function sizes(){
 
 // имя бота без @, когда создадите Mini App (тогда «Поделиться» даст ссылку в Telegram)
 const BOT="sneakershot_by_bot";
+// статистика: впишите сюда свой код из goatcounter.com
+const STATS="";
+if(STATS){const t=document.createElement("script");t.async=true;t.src="https://gc.zgo.at/count.js";t.dataset.goatcounter="https://"+STATS+".goatcounter.com/count";document.body.append(t)}
+const track=name=>{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:name,title:name,event:true})};
 const tg=window.Telegram&&Telegram.WebApp, inTg=!!(tg&&tg.initData);
 if(inTg){tg.ready();tg.expand()}
 const linkTo=id=>BOT?"https://t.me/"+BOT+"?startapp="+id:location.origin+"/shop.html?p="+id;
 const openTg=u=>inTg?tg.openTelegramLink(u):window.open(u,"_blank","noopener");
+async function share(x){
+  const url=/^[wcs]?\d+$/.test(x.id)?location.origin+"/p/"+x.id:linkTo(x.id), text=x.n+" — "+x.p+" руб.";
+  if(inTg)return openTg("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text));
+  try{
+    if(navigator.share)return await navigator.share({title:text,url});
+    await navigator.clipboard.writeText(url);alert("Ссылка скопирована");
+  }catch(e){if(e.name!=="AbortError")prompt("Ссылка:",url)}
+}
 function card(x){
   const d=document.createElement("div");d.className="card";
   d.innerHTML=`<img alt=""><span></span><b>${+x.p} руб.</b>`+(x.s.length?`<select aria-label="Размер"><option value="">Размер</option>${x.s.map(v=>`<option>${String(v).replace(/[^A-Z0-9]/g,"")}</option>`).join("")}</select>`:"")+`<a target="_blank" rel="noopener">Заказать</a>`;
@@ -121,9 +135,14 @@ function card(x){
   const a=d.querySelector("a"), sel=d.querySelector("select");
   const link=()=>a.href="https://t.me/minsksneaker?text="+encodeURIComponent("Здравствуйте! Хочу заказать "+x.n+(sel&&sel.value?", размер "+sel.value:", подскажите по размеру")+(x.id?"\n"+linkTo(x.id):""));
   link();if(sel)sel.onchange=link;
-  a.onclick=e=>{if(inTg){e.preventDefault();openTg(a.href)}};
+  a.onclick=e=>{track("Заказ: "+x.n);if(inTg){e.preventDefault();openTg(a.href)}};
   if(sale(x))d.classList.add("sale");
   if(sale(x)||(x.d&&Date.now()-x.d<3*864e5)){const b=document.createElement("em");b.className=sale(x)?"new hot":"new";b.textContent=sale(x)?"На скидке":"Новинка";d.append(b)}
+  if(x.id){
+    const b=document.createElement("button");b.className="send";b.title="Поделиться";b.setAttribute("aria-label","Поделиться");
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4M6 12v7h12v-7"/></svg>';
+    b.onclick=()=>share(x);d.append(b);
+  }
   return d;
 }
 const sale=x=>x.g==="s"||/скидк|распродаж/i.test(x.t||"");
@@ -147,6 +166,7 @@ async function show(id,x){
   if(!x&&/^[wcs]?\d+$/.test(id))try{const n=+id.replace(/\D/g,"");const d=await(await fetch("/api/feed?c="+(/^[wcs]/.test(id)?id[0]:"m")+"&before="+(n+1))).json();x=d.items.find(i=>i.id==id);if(x)x.n=name(x)}catch(e){}
   if(box.hidden)return;
   body.innerHTML="";
+  if(x)track("Открыли: "+x.n);
   if(!x){body.innerHTML='<p class="empty">Эта вещь уже продана или снята. Посмотрите другие.</p>';return}
   // берём тот же список, что на экране: с фильтрами и сортировкой
   const list=feedList.includes(x)?feedList:[x,...feedList.filter(i=>i.c===x.c&&i.id!==x.id)];
@@ -172,6 +192,17 @@ function draw(){
   if(size){const b=document.createElement("button");b.textContent="Показан только "+size+" размер · показать все";b.onclick=()=>{$("size").value="";try{localStorage.removeItem("size_"+gender+cat)}catch(e){}draw()};$("count").append(document.createElement("br"),b)}
   $("more").hidden=found.length<=limit;
   if(inCat.length&&!found.length)$("list").innerHTML='<p class="empty">Ничего не нашлось. Попробуйте другой размер или бренд.</p>';
+  // одна пара в двух каналах: оставляем скидочную
+  const seen=new Map(), dup=new Set();
+  found.forEach(x=>{
+    if(!x.s.length||x.n===x.b||x.n==="Новинка"||x.n==="На скидке")return;
+    const k=x.n.toLowerCase().replace(/[^a-zа-яё0-9]/g,"")+"|"+x.s.join(), o=seen.get(k);
+    if(!o)return seen.set(k,x);
+    if(o.g===x.g)return;
+    if(x.g==="s"){dup.add(o);seen.set(k,x)}else dup.add(x);
+  });
+  for(let i=found.length-1;i>=0;i--)if(dup.has(found[i]))found.splice(i,1);
+  $("count").firstChild&&($("count").firstChild.textContent=found.length?"Найдено: "+found.length:"");
   feedList=found;
   found.slice(0,limit).forEach(x=>$("list").append(card(x)));
 }
@@ -187,6 +218,9 @@ const name=x=>{const n=clean(x.n);return sale(x)&&n==="Новинка"?"На с�
 const qs=new URLSearchParams(location.search);
 const start=qs.get("p")||qs.get("tgWebAppStartParam")||(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param);
 // оба канала: грузим страницу за страницей, от новых к старым
+let complete=true;
+try{P.push(...JSON.parse(localStorage.getItem("cache")||"[]").map(x=>({...x,old:true})))}catch(e){}
+function merge(items){items.forEach(x=>{const i=P.findIndex(o=>o.id===x.id);if(i>=0)P[i]=x;else P.push(x)})}
 async function load(c){
   let before="";
   try{
@@ -195,14 +229,18 @@ async function load(c){
       if(!r.ok)throw 0;
       const d=await r.json();
       d.items.forEach(x=>x.n=name(x));
-      P.push(...d.items);
+      merge(d.items);
       if(page<5||page%5===0)draw();
       if(!d.next)break;
       before=d.next;
     }
-  }catch(e){}
+  }catch(e){complete=false}
 }
 Promise.all([load("m"),load("w"),load("c"),load("s")]).then(()=>{
+  if(complete){
+    for(let i=P.length-1;i>=0;i--)if(P[i].old)P.splice(i,1);
+    try{localStorage.setItem("cache",JSON.stringify(P.filter(x=>x.d).sort((a,b)=>b.d-a.d).slice(0,200)))}catch(e){}
+  }
   state='Список не загрузился. Напишите нам в <a href="https://t.me/minsksneaker">Telegram</a>.';
   draw();
 });

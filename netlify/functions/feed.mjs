@@ -1,6 +1,6 @@
 // Берёт последние посты открытого канала и отдаёт их магазину
 // мужской (основной) и женский каналы
-const CHANNELS = {m:"sneakersminskstore", w:"sneaker_shot_by_girl", c:"sneakershot_clothes", s:"sneakers_sale_by"};
+export const CHANNELS = {m:"sneakersminskstore", w:"sneaker_shot_by_girl", c:"sneakershot_clothes", s:"sneakers_sale_by"};
 const BRANDS = ["New Balance","Native","Timberland","Nike","Adidas","Asics","Jordan","Puma","Reebok","Vans","Fila","Lacoste","Columbia","Merrell","The North Face","Moncler","Umbro","Supreme"];
 // другие написания и модели, по которым узнаём бренд
 const ALIASES = {"New Balance":["new balance","нью ?баланс","\\bnb\\b"],"Nike":["nike","найк","air ?force","air ?max","dunk"],"Adidas":["adidas","адидас","terrex","samba","campus","gazelle"],"Jordan":["jordan","джордан"],"Timberland":["timberland","тимберленд"],"Asics":["asics","асикс"]};
@@ -58,7 +58,7 @@ export default async (req) => {
   });
   return Response.json({items, next}, {headers:{
     "Cache-Control":"public, max-age=60",
-    "Netlify-CDN-Cache-Control":"public, max-age="+(before?300:120),
+    "Netlify-CDN-Cache-Control":"public, durable, max-age="+(before?300:120)+", stale-while-revalidate=600",
     "Netlify-Vary":"query"
   }});
 };
