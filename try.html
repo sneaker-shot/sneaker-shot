@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Примерка — SNEAKER SHOT</title>
+<style>
+body{margin:0;background:#17181a;color:#f1f2f3;font:15px -apple-system,"Segoe UI",sans-serif;text-align:center;padding:12px 12px 90px}
+a{color:inherit}button,label.btn{font:inherit;color:inherit;background:#222427;border:1px solid #33363a;border-radius:10px;padding:10px 14px;cursor:pointer;display:inline-block}
+canvas{display:block;width:100%;max-width:440px;margin:10px auto;border-radius:14px;background:#222427;touch-action:none}
+#items{display:flex;gap:8px;overflow-x:auto;max-width:440px;margin:10px auto}#items img{width:76px;height:76px;object-fit:contain;background:#fff;border-radius:10px;cursor:pointer;flex:0 0 auto}
+.row{max-width:440px;margin:8px auto;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}input[type=range]{flex:1;min-width:150px}
+</style></head><body>
+<p><a href="shop.html">← В каталог</a></p>
+<div class="row"><label class="btn">1. Выбрать своё фото<input type="file" id="me" accept="image/*" hidden></label></div>
+<canvas id="c" width="900" height="1200"></canvas>
+<p>2. Нажмите на вещь, потом двигайте её пальцем</p>
+<div id="items"></div>
+<div class="row">Размер<input type="range" id="size" min="80" max="1400" value="450"></div>
+<div class="row">Поворот<input type="range" id="turn" min="-180" max="180" value="0"></div>
+<div class="row"><button id="flip">Отразить</button><button id="del">Убрать вещь</button><button id="save">Сохранить фото</button><label class="btn">Своя вещь (PNG без фона)<input type="file" id="own" accept="image/png,image/webp" hidden></label></div>
+<p style="color:#9a9ea4">Это наглядный коллаж: посадку и размер он не показывает. Ваше фото никуда не отправляется.</p>
+<script>
+const $=i=>document.getElementById(i), c=$("c"), g=c.getContext("2d");
+let photo=null, layers=[], cur=null, drag=null;
+function draw(mark=true){
+  g.clearRect(0,0,c.width,c.height);
+  if(photo){const k=Math.max(c.width/photo.width,c.height/photo.height);g.drawImage(photo,(c.width-photo.width*k)/2,(c.height-photo.height*k)/2,photo.width*k,photo.height*k)}
+  else{g.fillStyle="#9a9ea4";g.font="34px sans-serif";g.textAlign="center";g.fillText("Здесь будет ваше фото",450,600)}
+  layers.forEach(l=>{
+    const w=l.w, h=w*l.img.height/l.img.width;
+    g.save();g.translate(l.x,l.y);g.rotate(l.r*Math.PI/180);g.scale(l.f,1);
+    g.shadowColor="#0008";g.shadowBlur=18;g.shadowOffsetY=10;g.drawImage(l.img,-w/2,-h/2,w,h);g.shadowColor="transparent";
+    if(mark&&l===cur){g.strokeStyle="#fff";g.setLineDash([10,8]);g.lineWidth=3;g.strokeRect(-w/2,-h/2,w,h)}
+    g.restore();
+  });
+}
+function load(src,done){const im=new Image();im.onload=()=>done(im);im.src=src}
+function select(l){cur=l;if(l){$("size").value=l.w;$("turn").value=l.r}draw()}
+function add(img){const l={img,x:450,y:700,w:450,r:0,f:1};layers.push(l);select(l)}
+["a.png","6.png","s1.png","s3.png","s4.png","s5.png"].forEach(src=>{
+  const im=new Image();im.alt="Вещь из каталога";im.onclick=()=>add(im);im.onerror=()=>im.remove();im.src=src;$("items").append(im);
+});
+const file=(id,done)=>$(id).onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);load(u,done);e.target.value=""};
+file("me",im=>{photo=im;draw()});
+file("own",add);
+const pt=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}};
+c.onpointerdown=e=>{
+  const p=pt(e), hit=[...layers].reverse().find(l=>Math.hypot(p.x-l.x,p.y-l.y)<l.w/2);
+  select(hit||null);if(hit){drag={dx:hit.x-p.x,dy:hit.y-p.y};c.setPointerCapture(e.pointerId)}
+};
+c.onpointermove=e=>{if(!drag||!cur)return;const p=pt(e);cur.x=p.x+drag.dx;cur.y=p.y+drag.dy;draw()};
+c.onpointerup=c.onpointercancel=()=>drag=null;
+$("size").oninput=e=>{if(cur){cur.w=+e.target.value;draw()}};
+$("turn").oninput=e=>{if(cur){cur.r=+e.target.value;draw()}};
+$("flip").onclick=()=>{if(cur){cur.f*=-1;draw()}};
+$("del").onclick=()=>{layers=layers.filter(l=>l!==cur);select(layers[layers.length-1]||null)};
+$("save").onclick=()=>{
+  draw(false);
+  c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="primerka.jpg";a.click();draw()},"image/jpeg",.9);
+};
+draw();
+</script></body></html>
